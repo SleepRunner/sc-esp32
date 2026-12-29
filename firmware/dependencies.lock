@@ -1,0 +1,29 @@
+dependencies:
+  espressif/nghttp:
+    component_hash: 32e513409ddce0000990ec74b0711f535462726236d72578cd70498e6bd66dc3
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.65.0
+  idf:
+    source:
+      type: idf
+    version: 5.5.7
+  lvgl/lvgl:
+    component_hash: b702d642e03e95928046d5c6726558e6444e112420c77efa5fdb6650b0a13c5d
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 9.3.0
+direct_dependencies:
+- espressif/nghttp
+- idf
+- lvgl/lvgl
+manifest_hash: 2ec764131a52ebacc56339e5909bdeff229b0179d2b683f61f8ab52d0073ea3a
+target: esp32s3
+version: 2.0.0

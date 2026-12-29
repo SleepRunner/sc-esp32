@@ -1,0 +1,16 @@
+# Build output and downloaded dependencies
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/host/build/
+firmware/host/deps/
+tools/.venv/
+__pycache__/
+
+# Local reference material and tooling, not part of the project
+/examples/
+/images/
+/sc-stardeck-plugin/
+/openspec/
+/.claude/

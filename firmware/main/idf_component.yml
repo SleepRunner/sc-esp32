@@ -1,0 +1,4 @@
+dependencies:
+  idf: "~5.5.0"
+  lvgl/lvgl: "9.3.0"
+  espressif/nghttp: "1.65.0"

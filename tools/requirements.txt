@@ -1,0 +1,8 @@
+grpcio
+grpcio-tools
+nanopb
+pillow
+fonttools
+cmake
+ninja
+pytest
