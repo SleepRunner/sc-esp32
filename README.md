@@ -41,35 +41,28 @@ New-NetFirewallRule -DisplayName "SC Companion" -Direction Inbound -Protocol TCP
 
 **The passphrase and telemetry cross the network unencrypted.** The game's API works that way. Use only a network you trust.
 
-## 2. Build and flash
+## 2. Install the firmware
 
-You need Docker. The first build downloads the ESP-IDF image, which is several gigabytes.
+You do not need to build anything. **[Download sc-companion.bin](https://github.com/SleepRunner/sc-esp32/raw/main/release/sc-companion.bin)** and write it to the board from the browser:
 
-```sh
-tools/idf.sh build
-tools/idf.sh merge-bin -o companion.bin
-```
+1. Connect the board to the PC with a USB data cable.
+2. Open [Espressif's web flasher](https://espressif.github.io/esptool-js/) in Chrome or Edge on a PC.
+3. Under **Program**, press **Connect** and choose the board's port, for example "USB JTAG/serial debug unit".
+4. Set **Flash Address** to `0x0`, choose the downloaded `sc-companion.bin`, and press **Program**.
+5. When it finishes, press RST on the board.
 
-The finished image is `firmware/build/companion.bin`.
+If the board is not in the list or does not connect, hold BOOT, press RST, release BOOT, and try again.
 
-**From Windows**, also when the project is in WSL2: connect the board over USB, find its port in Device Manager, and run this in the folder with the image:
+Installing or updating this way erases the saved settings, so you will set up the device again.
 
-```powershell
-py -m pip install esptool
-py -m esptool --chip esp32s3 -p COM5 write_flash 0x0 companion.bin
-```
-
-**From Linux:**
+**Or from the command line**, with Python installed. Replace `COM5` with the board's port (in Linux, usually `/dev/ttyACM0`):
 
 ```sh
-IDF_DOCKER_ARGS="--device=/dev/ttyACM0 --group-add $(stat -c %g /dev/ttyACM0)" tools/idf.sh -p /dev/ttyACM0 flash
+python -m pip install esptool
+python -m esptool --chip esp32s3 -p COM5 write_flash 0x0 sc-companion.bin
 ```
 
-**From WSL2 directly:** pass the board through with `usbipd bind --busid <ID>` and `usbipd attach --wsl --busid <ID>` in Windows, then continue as in Linux.
-
-If the board is not detected, hold BOOT, press RST, and release BOOT.
-
-Writing the image at `0x0` erases the saved settings. The `flash` command keeps them.
+The [checksum](release/sc-companion.bin.sha256) of the image is next to it in [release/](release/). To build the firmware yourself, see [Development](#development).
 
 ## 3. Set up the device
 
@@ -99,6 +92,23 @@ Writing the image at `0x0` erases the saved settings. The `flash` command keeps 
 
 ## Development
 
+Building the firmware needs Docker. The first build downloads the ESP-IDF image, which is several gigabytes.
+
+```sh
+tools/idf.sh build       # build only
+tools/release.sh         # build and refresh the image in release/
+```
+
+To flash from Linux and keep the saved settings:
+
+```sh
+IDF_DOCKER_ARGS="--device=/dev/ttyACM0 --group-add $(stat -c %g /dev/ttyACM0)" tools/idf.sh -p /dev/ttyACM0 flash
+```
+
+In WSL2, first pass the board through from Windows: `usbipd bind --busid <ID>`, then `usbipd attach --wsl --busid <ID>`.
+
+Tests on a PC:
+
 ```sh
 firmware/host/get_deps.sh                       # once: libraries and tools
 export PATH="$PWD/tools/.venv/bin:$PATH"
@@ -126,3 +136,4 @@ firmware/host/build/link_probe 192.168.1.20 2942 "telemetry passphrase" 30
 - The `.proto` files in `firmware/components/core/proto`: © Cloud Imperium Games, [Star Citizen Developer Terms](firmware/components/core/proto/LicenseRef-StarCitizen-Developer-Terms.txt). They allow only free, non-commercial projects for Star Citizen.
 - The Roboto Condensed font: [OFL 1.1](firmware/components/ui/fonts/OFL.txt).
 - nanopb: [zlib](firmware/components/nanopb/LICENSE.txt).
+- Everything inside the ready-made image: [THIRD-PARTY-LICENSES.txt](release/THIRD-PARTY-LICENSES.txt).

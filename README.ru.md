@@ -39,35 +39,28 @@ New-NetFirewallRule -DisplayName "SC Companion" -Direction Inbound -Protocol TCP
 
 **Пароль и телеметрия идут по сети без шифрования**, так устроен API игры. Используйте только сеть, которой доверяете.
 
-## 2. Соберите и прошейте
+## 2. Установите прошивку
 
-Нужен Docker. Первая сборка скачает образ ESP-IDF, это несколько гигабайт.
+Собирать ничего не нужно. **[Скачайте sc-companion.bin](https://github.com/SleepRunner/sc-esp32/raw/main/release/sc-companion.bin)** и запишите его на плату прямо из браузера:
 
-```sh
-tools/idf.sh build
-tools/idf.sh merge-bin -o companion.bin
-```
+1. Подключите плату к ПК USB-кабелем, который передаёт данные.
+2. Откройте [веб-программатор Espressif](https://espressif.github.io/esptool-js/) в Chrome или Edge на ПК.
+3. В разделе **Program** нажмите **Connect** и выберите порт платы, например «USB JTAG/serial debug unit».
+4. Укажите **Flash Address** `0x0`, выберите скачанный `sc-companion.bin` и нажмите **Program**.
+5. После окончания нажмите RST на плате.
 
-Готовый образ: `firmware/build/companion.bin`.
+Если платы нет в списке или она не подключается, удерживайте BOOT, нажмите RST, отпустите BOOT и попробуйте снова.
 
-**Из Windows** (в том числе если проект лежит в WSL2). Подключите плату по USB, узнайте её порт в диспетчере устройств и выполните:
+Такая установка или обновление стирает сохранённые настройки, устройство придётся настроить заново.
 
-```powershell
-py -m pip install esptool
-py -m esptool --chip esp32s3 -p COM5 write_flash 0x0 companion.bin
-```
-
-**Из Linux:**
+**Или из командной строки**, если установлен Python. Замените `COM5` на порт платы (в Linux обычно `/dev/ttyACM0`):
 
 ```sh
-IDF_DOCKER_ARGS="--device=/dev/ttyACM0 --group-add $(stat -c %g /dev/ttyACM0)" tools/idf.sh -p /dev/ttyACM0 flash
+python -m pip install esptool
+python -m esptool --chip esp32s3 -p COM5 write_flash 0x0 sc-companion.bin
 ```
 
-**Из WSL2 напрямую:** передайте плату командами `usbipd bind --busid <ID>` и `usbipd attach --wsl --busid <ID>` в Windows, дальше как в Linux.
-
-Если плата не определяется, удерживайте BOOT, нажмите RST и отпустите BOOT.
-
-Образ, прошитый с адреса `0x0`, стирает сохранённые настройки. Команда `flash` их сохраняет.
+[Контрольная сумма](release/sc-companion.bin.sha256) образа лежит рядом с ним в [release/](release/). Как собрать прошивку самому, написано в разделе [«Разработка»](#разработка).
 
 ## 3. Настройте устройство
 
@@ -97,6 +90,23 @@ IDF_DOCKER_ARGS="--device=/dev/ttyACM0 --group-add $(stat -c %g /dev/ttyACM0)" t
 
 ## Разработка
 
+Для сборки прошивки нужен Docker. Первая сборка скачает образ ESP-IDF, это несколько гигабайт.
+
+```sh
+tools/idf.sh build       # только собрать
+tools/release.sh         # собрать и обновить образ в release/
+```
+
+Прошить из Linux и сохранить настройки:
+
+```sh
+IDF_DOCKER_ARGS="--device=/dev/ttyACM0 --group-add $(stat -c %g /dev/ttyACM0)" tools/idf.sh -p /dev/ttyACM0 flash
+```
+
+В WSL2 сначала передайте плату из Windows: `usbipd bind --busid <ID>`, затем `usbipd attach --wsl --busid <ID>`.
+
+Тесты на ПК:
+
 ```sh
 firmware/host/get_deps.sh                       # один раз: библиотеки и инструменты
 export PATH="$PWD/tools/.venv/bin:$PATH"
@@ -124,3 +134,4 @@ firmware/host/build/link_probe 192.168.1.20 2942 "пароль телеметр�
 - Файлы `.proto` в `firmware/components/core/proto`: © Cloud Imperium Games, [Star Citizen Developer Terms](firmware/components/core/proto/LicenseRef-StarCitizen-Developer-Terms.txt). Допускаются только бесплатные некоммерческие проекты для Star Citizen.
 - Шрифт Roboto Condensed: [OFL 1.1](firmware/components/ui/fonts/OFL.txt).
 - nanopb: [zlib](firmware/components/nanopb/LICENSE.txt).
+- Всё, что входит в готовый образ: [THIRD-PARTY-LICENSES.txt](release/THIRD-PARTY-LICENSES.txt).
